@@ -1,0 +1,43 @@
+services:
+  app:
+    image: ${APP_IMAGE:-devops-buildboard-lab:local}
+    build:
+      context: .
+      args:
+        IMAGE_SOURCE: ${IMAGE_SOURCE:-https://github.com/DiBiPi/devops-buildboard-lab}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: buildboard
+      PGUSER: buildboard
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-demo-password}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/readyz', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: buildboard
+      POSTGRES_USER: buildboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-password}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./scripts:/lab:ro
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:
