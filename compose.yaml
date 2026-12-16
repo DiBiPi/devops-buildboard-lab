@@ -4,6 +4,7 @@ services:
     build:
       context: .
       args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.13-slim-bookworm}
         IMAGE_SOURCE: ${IMAGE_SOURCE:-https://github.com/DiBiPi/devops-buildboard-lab}
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
@@ -23,7 +24,7 @@ services:
       retries: 10
 
   db:
-    image: postgres:17-bookworm
+    image: ${POSTGRES_IMAGE:-postgres:17-bookworm}
     environment:
       POSTGRES_DB: buildboard
       POSTGRES_USER: buildboard

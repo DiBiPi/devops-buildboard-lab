@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 12
     env:
       COMPOSE_PROJECT_NAME: buildboard-ci
+      PYTHON_IMAGE: public.ecr.aws/docker/library/python:3.13-slim-bookworm
+      POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17-bookworm
       IMAGE_SOURCE: ${{ github.server_url }}/${{ github.repository }}
     steps:
       - uses: actions/checkout@v6

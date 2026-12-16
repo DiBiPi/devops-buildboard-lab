@@ -1,4 +1,5 @@
-FROM python:3.13-slim-bookworm
+ARG PYTHON_IMAGE=python:3.13-slim-bookworm
+FROM ${PYTHON_IMAGE}
 
 ARG IMAGE_SOURCE=https://github.com/DiBiPi/devops-buildboard-lab
 LABEL org.opencontainers.image.source=$IMAGE_SOURCE
